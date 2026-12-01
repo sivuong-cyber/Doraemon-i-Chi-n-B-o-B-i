@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Doraemon: Đại Chiến Bảo Bối - Game Thẻ Bài</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Be Vietnam Pro', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 45%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+    }
+    .game-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      backdrop-filter: blur(6px);
+    }
+    .badge {
+      background: #0284c7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .gold-badge {
+      background: #facc15;
+      color: #422006;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .arena {
+      background: radial-gradient(circle at top, #1e3a8a, #0f172a);
+      border-radius: 18px;
+      padding: 14px;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .fighter-box {
+      background: rgba(30, 41, 59, 0.85);
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid #334155;
+      transition: transform 0.15s ease;
+    }
+    .fighter-box.hit {
+      animation: shake 0.3s ease;
+      border-color: #ef4444;
+    }
+    .fighter-box.heal {
+      border-color: #22c55e;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .fighter-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      flex-shrink: 0;
+    }
+    .enemy-avatar { border-color: #f43f5e; }
+    .fighter-info { flex: 1; }
+    .fighter-name { font-size: 15px; font-weight: 800; display: flex; justify-content: space-between; }
+    .element-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .hp-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #020617;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      border: 1px solid #334155;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      transition: width 0.3s ease;
+    }
+    .enemy-hp {
+      background: linear-gradient(90deg, #e11d48, #fb7185);
+    }
+    .hp-text {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .battle-log {
+      background: rgba(2, 6, 23, 0.8);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 54px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #fde047;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #475569;
+    }
+    .energy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .card-btn {
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      padding: 10px 6px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+      position: relative;
+    }
+    .card-btn:active { transform: scale(0.95); }
+    .card-btn:disabled {
+      opacity: 0.45;
+      border-color: #475569;
+      cursor: not-allowed;
+    }
+    .card-cost {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: #38bdf8;
+      color: #082f49;
+      font-size: 11px;
+      font-weight: 900;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-icon { font-size: 26px; margin-top: 2px; }
+    .card-title { font-size: 12px; font-weight: 800; color: #38bdf8; }
+    .card-desc { font-size: 10.5px; color: #cbd5e1; line-height: 1.25; }
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-end { background: #f59e0b; color: #451a03; }
+    .btn-upgrade { background: #10b981; color: #022c22; }
+    .roster-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .hero-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .hero-pill.active {
+      border-color: #facc15;
+      background: rgba(30, 58, 138, 0.9);
+    }
+    .hero-pill.dead { opacity: 0.35; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="top-bar">
+      <div class="badge" id="stageBadge">Ải 1 / 5</div>
+      <div style="font-weight: 900; font-size: 14px; color: #7dd3fc;">DORAEMON: ĐẠI CHIẾN BẢO BỐI</div>
+      <div class="gold-badge" id="goldBadge">🪙 50</div>
+    </div>
+
+    <div class="arena">
+      <!-- Kẻ địch -->
+      <div class="fighter-box" id="enemyBox">
+        <div class="fighter-header">
+          <div class="avatar enemy-avatar" id="enemyAvatar">🦖</div>
+          <div class="fighter-info">
+            <div class="fighter-name">
+              <span id="enemyName">Khủng Long Bạo Chúa</span>
+              <span class="element-tag" id="enemyElem">Hệ Sức Mạnh</span>
+            </div>
+            <div class="hp-bar-bg">
+              <div class="hp-bar-fill enemy-hp" id="enemyHpBar" style="width: 100%;"></div>
+            </div>
+            <div class="hp-text">
+              <span id="enemyHpText">HP: 120 / 120</span>
+              <span id="enemyAtkText">Sát thương: 18</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhật ký trận đấu -->
+      <div class="battle-log" id="battleLog">
+        Chọn thẻ bảo bối bên dưới để tấn công! (Khắc hệ gây +40% sát thương)
+      </div>
+
+      <!-- Tướng đang ra trận -->
+      <div class="fighter-box" id="heroBox">
+        <div class="fighter-header">
+          <div class="avatar" id="heroAvatar">🐱</div>
+          <div class="fighter-info">
+            <div class="fighter-name">
+              <span id="heroName">Doraemon (Lv.1)</span>
+              <span class="element-tag" id="heroElem">Hệ Bảo Bối</span>
+            </div>
+            <div class="hp-bar-bg">
+              <div class="hp-bar-fill" id="heroHpBar" style="width: 100%;"></div>
+            </div>
+            <div class="hp-text">
+              <span id="heroHpText">HP: 130 / 130</span>
+              <span id="heroShieldText">Giáp: 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Đổi tướng trong đội hình -->
+    <div class="roster-bar" id="rosterBar"></div>
+
+    <!-- Năng lượng & Bộ thẻ bài -->
+    <div class="energy-row">
+      <span>⚡ Năng lượng bánh rán: <span id="energyText" style="color:#facc15;">3 / 3</span></span>
+      <span style="font-size:11px; color:#bae6fd;">Bảo Bối &gt; Sức Mạnh &gt; Âm Nhạc &gt; Bảo Bối</span>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="actions-row">
+      <button class="btn btn-upgrade" id="btnUpgrade" onclick="nangCapTuong()">⬆️ Nâng Cấp (30🪙)</button>
+      <button class="btn btn-end" id="btnEndTurn" onclick="ketThucLuot()">⏭️ Kết Thúc Lượt</button>
+    </div>
+  </div>
+
+  <script>
+    // Hệ khắc chế: BaoBoi > SucManh > AmNhac > BaoBoi
+    const HEROES = [
+      {
+        id: "doraemon", name: "Doraemon", avatar: "🐱", elem: "BaoBoi", elemLabel: "Hệ Bảo Bối",
+        maxHp: 130, hp: 130, atk: 24, shield: 0, level: 1,
+        cards: [
+          { name: "Đại Bác Không Khí", icon: "💥", cost: 1, type: "atk", mult: 1.1, desc: "Bắn sóng khí nén gây sát thương chuẩn" },
+          { name: "Khăn Choàng Thời Gian", icon: "🧣", cost: 1, type: "shield", val: 22, desc: "Tạo 22 giáp phản đòn bảo vệ" },
+          { name: "Đèn Pin Thu Nhỏ", icon: "🔦", cost: 2, type: "atk", mult: 1.85, desc: "Thu nhỏ kẻ địch, gây sát thương cực lớn" }
+        ]
+      },
+      {
+        id: "nobita", name: "Nobita", avatar: "👓", elem: "BaoBoi", elemLabel: "Hệ Bảo Bối",
+        maxHp: 105, hp: 105, atk: 28, shield: 0, level: 1,
+        cards: [
+          { name: "Súng Gây Mê", icon: "🔫", cost: 1, type: "atk", mult: 1.25, desc: "Bắn tỉa bách phát bách trúng" },
+          { name: "Dây Cót Tăng Tốc", icon: "⏱️", cost: 1, type: "energy", val: 2, desc: "Hồi ngay +2 năng lượng bánh rán" },
+          { name: "Cơn Mưa Thiên Thạch", icon: "☄️", cost: 2, type: "atk", mult: 2.0, desc: "Xả đạn liên hoàn sát thương cao" }
+        ]
+      },
+      {
+        id: "shizuka", name: "Shizuka", avatar: "🎀", elem: "AmNhac", elemLabel: "Hệ Âm Nhạc",
+        maxHp: 115, hp: 115, atk: 21, shield: 0, level: 1,
+        cards: [
+          { name: "Tiếng Đàn Piano", icon: "🎹", cost: 1, type: "atk", mult: 1.1, desc: "Sóng âm thanh tấn công kẻ địch" },
+          { name: "Bánh Quy Hồi Phục", icon: "🍪", cost: 1, type: "heal", val: 32, desc: "Hồi 32 HP cho tướng đang ra trận" },
+          { name: "Khúc Hát Thiên Thần", icon: "✨", cost: 2, type: "heal_atk", val: 25, mult: 1.4, desc: "Vừa hồi 25 HP vừa tấn công" }
+        ]
+      },
+      {
+        id: "jaian", name: "Chaien", avatar: "🎤", elem: "SucManh", elemLabel: "Hệ Sức Mạnh",
+        maxHp: 155, hp: 155, atk: 26, shield: 0, level: 1,
+        cards: [
+          { name: "Cú Đấm Thép", icon: "👊", cost: 1, type: "atk", mult: 1.2, desc: "Đòn cận chiến uy lực mạnh" },
+          { name: "Giọng Hát Hủy Diệt", icon: "📢", cost: 2, type: "atk", mult: 1.95, desc: "Âm thanh kinh hoàng phá giáp địch" },
+          { name: "Tinh Thần Đại Ca", icon: "🛡️", cost: 1, type: "shield", val: 28, desc: "Tăng 28 giáp chống chịu" }
+        ]
+      }
+    ];
+
+    const STAGES = [
+      { name: "Khủng Long Bạo Chúa", avatar: "🦖", elem: "SucManh", elemLabel: "Hệ Sức Mạnh", maxHp: 120, atk: 16, reward: 35 },
+      { name: "Quân Đoàn Robot Sắt", avatar: "🤖", elem: "BaoBoi", elemLabel: "Hệ Bảo Bối", maxHp: 165, atk: 21, reward: 45 },
+      { name: "Phù Thủy Bóng Đêm", avatar: "🧙‍♂️", elem: "AmNhac", elemLabel: "Hệ Âm Nhạc", maxHp: 210, atk: 25, reward: 55 },
+      { name: "Tàu Vũ Trụ Hắc Ám", avatar: "🛸", elem: "BaoBoi", elemLabel: "Hệ Bảo Bối", maxHp: 260, atk: 30, reward: 70 },
+      { name: "Đại Ma Vương Thế Kỷ 22", avatar: "👹", elem: "SucManh", elemLabel: "Hệ Sức Mạnh", maxHp: 330, atk: 35, reward: 120 }
+    ];
+
+    let activeHeroIdx = 0;
+    let stageIdx = 0;
+    let enemyHp = STAGES[0].maxHp;
+    let energy = 3;
+    let maxEnergy = 3;
+    let gold = 50;
+    let gameOver = false;
+
+    function tinhHeSoKhacChe(atkElem, defElem) {
+      if (
+        (atkElem === "BaoBoi" && defElem === "SucManh") ||
+        (atkElem === "SucManh" && defElem === "AmNhac") ||
+        (atkElem === "AmNhac" && defElem === "BaoBoi")
+      ) return 1.4;
+      return 1.0;
+    }
+
+    function logMsg(text) {
+      document.getElementById("battleLog").textContent = text;
+    }
+
+    function hieuUngRung(id, cls = "hit") {
+      const el = document.getElementById(id);
+      el.classList.remove("hit", "heal");
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    function capNhatGiaoDien() {
+      const hero = HEROES[activeHeroIdx];
+      const stage = STAGES[stageIdx];
+
+      document.getElementById("stageBadge").textContent = `Ải ${stageIdx + 1} / ${STAGES.length}`;
+      document.getElementById("goldBadge").textContent = `🪙 ${gold}`;
+      document.getElementById("energyText").textContent = `${energy} / ${maxEnergy}`;
+
+      // Cập nhật kẻ địch
+      document.getElementById("enemyAvatar").textContent = stage.avatar;
+      document.getElementById("enemyName").textContent = stage.name;
+      document.getElementById("enemyElem").textContent = stage.elemLabel;
+      document.getElementById("enemyHpBar").style.width = `${Math.max(0, (enemyHp / stage.maxHp) * 100)}%`;
+      document.getElementById("enemyHpText").textContent = `HP: ${Math.max(0, enemyHp)} / ${stage.maxHp}`;
+      document.getElementById("enemyAtkText").textContent = `Sát thương: ${stage.atk}`;
+
+      // Cập nhật tướng
+      document.getElementById("heroAvatar").textContent = hero.avatar;
+      document.getElementById("heroName").textContent = `${hero.name} (Lv.${hero.level})`;
+      document.getElementById("heroElem").textContent = hero.elemLabel;
+      document.getElementById("heroHpBar").style.width = `${Math.max(0, (hero.hp / hero.maxHp) * 100)}%`;
+      document.getElementById("heroHpText").textContent = `HP: ${Math.max(0, hero.hp)} / ${hero.maxHp}`;
+      document.getElementById("heroShieldText").textContent = `Giáp: ${hero.shield}`;
+
+      // Danh sách 4 nhân vật
+      const rosterBar = document.getElementById("rosterBar");
+      rosterBar.innerHTML = "";
+      HEROES.forEach((h, idx) => {
+        const div = document.createElement("div");
+        div.className = `hero-pill ${idx === activeHeroIdx ? "active" : ""} ${h.hp <= 0 ? "dead" : ""}`;
+        div.innerHTML = `<div style="font-size:18px;">${h.avatar}</div><div style="font-weight:800;">${h.name}</div><div style="color:#4ade80;">${h.hp} HP</div>`;
+        div.onclick = () => {
+          if (gameOver || h.hp <= 0 || idx === activeHeroIdx) return;
+          activeHeroIdx = idx;
+          logMsg(`🔄 Đã đổi sang ${h.name} (${h.elemLabel}) ra trận!`);
+          capNhatGiaoDien();
+        };
+        rosterBar.appendChild(div);
+      });
+
+      // Các thẻ bảo bối
+      const cardsGrid = document.getElementById("cardsGrid");
+      cardsGrid.innerHTML = "";
+      hero.cards.forEach((card) => {
+        const btn = document.createElement("button");
+        btn.className = "card-btn";
+        btn.disabled = gameOver || energy < card.cost || hero.hp <= 0;
+        btn.innerHTML = `
+          <span class="card-cost">${card.cost}</span>
+          <div class="card-icon">${card.icon}</div>
+          <div class="card-title">${card.name}</div>
+          <div class="card-desc">${card.desc}</div>
+        `;
+        btn.onclick = () => dungTheBai(card);
+        cardsGrid.appendChild(btn);
+      });
+
+      const upgradeCost = hero.level * 30;
+      const btnUp = document.getElementById("btnUpgrade");
+      btnUp.textContent = `⬆️ Nâng Cấp (${upgradeCost}🪙)`;
+      btnUp.disabled = gameOver || gold < upgradeCost;
+      document.getElementById("btnEndTurn").disabled = gameOver;
+    }
+
+    function dungTheBai(card) {
+      if (gameOver || energy < card.cost) return;
+      const hero = HEROES[activeHeroIdx];
+      const stage = STAGES[stageIdx];
+      energy -= card.cost;
+
+      const heSo = tinhHeSoKhacChe(hero.elem, stage.elem);
+      const khacHeText = heSo > 1 ? " (KHẮC HỆ +40%!)" : "";
+
+      if (card.type === "atk") {
+        const dmg = Math.round(hero.atk * card.mult * heSo);
+        enemyHp -= dmg;
+        hieuUngRung("enemyBox", "hit");
+        logMsg(`${hero.name} dùng [${card.name}] gây ${dmg} sát thương!${khacHeText}`);
+      } else if (card.type === "shield") {
+        const sh = card.val + (hero.level - 1) * 6;
+        hero.shield += sh;
+        hieuUngRung("heroBox", "heal");
+        logMsg(`${hero.name} dùng [${card.name}], nhận thêm ${sh} giáp!`);
+      } else if (card.type === "heal") {
+        const healAmt = card.val + (hero.level - 1) * 8;
+        hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
+        hieuUngRung("heroBox", "heal");
+        logMsg(`${hero.name} dùng [${card.name}], hồi phục ${healAmt} HP!`);
+      } else if (card.type === "heal_atk") {
+        const healAmt = card.val + (hero.level - 1) * 6;
+        const dmg = Math.round(hero.atk * card.mult * heSo);
+        hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
+        enemyHp -= dmg;
+        hieuUngRung("enemyBox", "hit");
+        logMsg(`${hero.name} dùng [${card.name}]: hồi ${healAmt} HP và gây ${dmg} sát thương!${khacHeText}`);
+      } else if (card.type === "energy") {
+        energy = Math.min(maxEnergy + 2, energy + card.val);
+        hieuUngRung("heroBox", "heal");
+        logMsg(`${hero.name} dùng [${card.name}], hồi +${card.val} năng lượng!`);
+      }
+
+      if (enemyHp <= 0) {
+        xuLyThangAi();
+        return;
+      }
+
+      capNhatGiaoDien();
+    }
+
+    function xuLyThangAi() {
+      const stage = STAGES[stageIdx];
+      gold += stage.reward;
+      HEROES.forEach(h => {
+        if (h.hp > 0) h.hp = Math.min(h.maxHp, h.hp + 25);
+      });
+
+      if (stageIdx < STAGES.length - 1) {
+        stageIdx++;
+        enemyHp = STAGES[stageIdx].maxHp;
+        energy = maxEnergy;
+        logMsg(`🎉 Đánh bại ${stage.name}! Nhận +${stage.reward}🪙 và hồi 25 HP cho cả đội. Tiến vào Ải ${stageIdx + 1}!`);
+        capNhatGiaoDien();
+      } else {
+        enemyHp = 0;
+        gameOver = true;
+        logMsg(`🏆 CHIẾN THẮNG TUYỆT ĐỐI! Nhóm Doraemon đã giải cứu thế giới tương lai! (Tải lại trang để chơi lại)`);
+        capNhatGiaoDien();
+      }
+    }
+
+    function ketThucLuot() {
+      if (gameOver) return;
+      const hero = HEROES[activeHeroIdx];
+      const stage = STAGES[stageIdx];
+
+      const heSoDich = tinhHeSoKhacChe(stage.elem, hero.elem);
+      let rawDmg = Math.round(stage.atk * heSoDich);
+      const blocked = Math.min(hero.shield, rawDmg);
+      hero.shield -= blocked;
+      const finalDmg = rawDmg - blocked;
+      hero.hp -= finalDmg;
+      hieuUngRung("heroBox", "hit");
+
+      if (hero.hp <= 0) {
+        hero.hp = 0;
+        const nextAlive = HEROES.findIndex(h => h.hp > 0);
+        if (nextAlive === -1) {
+          gameOver = true;
+          logMsg(`💀 Cả nhóm đã kiệt sức trước ${stage.name}! Bấm tải lại trang để thử thách lại.`);
+          capNhatGiaoDien();
+          return;
+        } else {
+          activeHeroIdx = nextAlive;
+          energy = maxEnergy;
+          logMsg(`⚠️ ${hero.name} đã kiệt sức! ${HEROES[nextAlive].name} lập tức nhảy vào thế chỗ!`);
+          capNhatGiaoDien();
+          return;
+        }
+      }
+
+      energy = maxEnergy;
+      logMsg(`${stage.name} phản công gây ${finalDmg} sát thương (Giáp chặn ${blocked}). Tới lượt của bạn!`);
+      capNhatGiaoDien();
+    }
+
+    function nangCapTuong() {
+      const hero = HEROES[activeHeroIdx];
+      const cost = hero.level * 30;
+      if (gold < cost || gameOver) return;
+      gold -= cost;
+      hero.level++;
+      hero.maxHp += 25;
+      hero.hp = Math.min(hero.maxHp, hero.hp + 35);
+      hero.atk += 6;
+      hieuUngRung("heroBox", "heal");
+      logMsg(`⬆️ ${hero.name} lên Cấp ${hero.level}! Tăng mạnh HP và Sát thương.`);
+      capNhatGiaoDien();
+    }
+
+    capNhatGiaoDien();
+  </script>
+</body>
+</html>
